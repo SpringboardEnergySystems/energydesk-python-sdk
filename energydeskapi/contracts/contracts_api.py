@@ -1,6 +1,6 @@
 import json
 import logging
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, cast
 
 import pandas as pd
 
@@ -716,6 +716,7 @@ class ContractsApi:
         logger.info("Listing contracts")
         json_res = api_connection.exec_get_url('/api/portfoliomanager/contracts', parameters)
         return json_res
+
     @staticmethod
     def list_contracts_embedded(api_connection: ApiConnection, parameters: dict={}) -> list[dict]:
         """Lists contracts with embedding
@@ -728,6 +729,12 @@ class ContractsApi:
         logger.info("Listing contracts embedded")
         json_res = api_connection.exec_get_url('/api/portfoliomanager/contracts/embedded/', parameters)
         return json_res
+
+    @staticmethod
+    def contracts_statistics(api_connection: ApiConnection, parameters: dict = {}) -> dict[str, dict[str, Any]]:
+        logger.info("Contracts statistics")
+        return cast(dict[str, dict[str, Any]], api_connection.exec_get_url('/api/portfoliomanager/contracts/statistics/', parameters))
+
     @staticmethod
     def get_contracts_flat(api_connection: ApiConnection, parameters: dict={}) -> list[dict]:
         logger.info("Listing contracts as flat structure")
@@ -741,7 +748,7 @@ class ContractsApi:
         return json_res
 
     @staticmethod
-    def list_contracts_csv(api_connection: ApiConnection, parameters: dict={}):
+    def list_contracts_csv(api_connection: ApiConnection, parameters: dict={}) -> str:
         logger.info("Listing contracts as CSV")
         json_res = api_connection.exec_get_url('/api/portfoliomanager/contracts/csv/', parameters)
         return json_res
@@ -765,7 +772,7 @@ class ContractsApi:
         xmlres = api_connection.exec_get_url('/api/portfoliomanager/contracts/xmlelviz/', parameters)
         return xmlres
     @staticmethod
-    def list_contracts_compact(api_connection: ApiConnection, parameters: dict[str, Any]={}):
+    def list_contracts_compact(api_connection: ApiConnection, parameters: dict[str, Any]={}) -> list[dict]:
         """Lists contracts with embedding
 
         :param api_connection: class with API token for use with API
@@ -937,7 +944,7 @@ class ContractsApi:
         return json_res
 
     @staticmethod
-    def generate_second_leg_contract(api_connection: ApiConnection, contract: Contract, external_tb: int):
+    def generate_second_leg_contract(api_connection: ApiConnection, contract: Contract, external_tb: int) -> dict[str, Any]:
         """Generate a second leg contract for internal trades
         
         :param api_connection: class with API token for use with API
@@ -957,7 +964,7 @@ class ContractsApi:
         return json_res
     
     @staticmethod
-    def generate_position_transfer_contract(api_connection: ApiConnection, contract: Contract, exchange: int):
+    def generate_position_transfer_contract(api_connection: ApiConnection, contract: Contract, exchange: int) -> dict[str, Any]:
         """Generate a position transfer contract
         
         :param api_connection: class with API token for use with API
