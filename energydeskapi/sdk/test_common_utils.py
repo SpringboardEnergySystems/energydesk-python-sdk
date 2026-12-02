@@ -1,7 +1,7 @@
 from unittest import TestCase
 
 from energydeskapi.sdk.common_utils import split_in_chunks, not_nones_in_list, not_nones_in_dict_values, \
-    optional_to_list, flatten_nested2_list, optional_map, optional_map_or
+    optional_to_list, flatten_nested2_list, optional_map, optional_map_or, parse_bool
 
 
 class TestCommonUtils(TestCase):
@@ -33,3 +33,13 @@ class TestCommonUtils(TestCase):
         self.assertEqual(optional_map_or(3, lambda x: x*2, 0), 6)
         self.assertEqual(optional_map_or("ciao", lambda x: x.upper(), ""), "CIAO")
         self.assertEqual(optional_map_or(None, lambda x: x.upper(), "BUONASERA"), "BUONASERA")
+
+    def test_parse_bool(self):
+        for value in ("true", "yes", "1", "on", "TRUE"):
+            with self.subTest(value=value):
+                self.assertTrue(parse_bool(value))
+        for value in ("false", "no", "0", "off", "FALSE"):
+            with self.subTest(value=value):
+                self.assertFalse(parse_bool(value))
+        with self.assertRaisesRegex(ValueError, "Invalid boolean value: maybe"):
+            parse_bool("maybe")

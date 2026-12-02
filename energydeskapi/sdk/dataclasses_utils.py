@@ -1,15 +1,15 @@
-from json import JSONEncoder
-from datetime import date, datetime
-import pandas
-import numpy
-from decimal import Decimal
-from base64 import b64encode, b64decode
-from json import dumps, loads, JSONEncoder
-import pickle
 import dataclasses
+from datetime import date, datetime
+from json import JSONEncoder
+from typing import Any
+
+import numpy
+import pandas
+
+
 class DataclassEncoder(JSONEncoder):
     # Override the default method
-    def default(self, obj):
+    def default(self, obj: Any):
         if isinstance(obj, (date, datetime)):
             return obj.isoformat()
         elif isinstance(obj, (pandas.core.series.Series,pandas.core.frame.DataFrame)):
@@ -21,7 +21,7 @@ class DataclassEncoder(JSONEncoder):
         elif dataclasses.is_dataclass(obj):
             return obj.__dict__
 
-def as_python_object(json_dict):   # Not just date_hook anymore. Also handles parsing of sets and other types
+def as_python_object(json_dict: dict):   # Not just date_hook anymore. Also handles parsing of sets and other types
     for (key, value) in json_dict.items():
         try:
             json_dict[key] = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S+00:00")
@@ -32,5 +32,5 @@ def as_python_object(json_dict):   # Not just date_hook anymore. Also handles pa
         return list(elems)  # Comes back as list and must be managed on the outside. Casting to set() gives a "hashable" error
     return json_dict
 
-def date_hook(json_dict):   # For backward compatibility
+def date_hook(json_dict: dict):   # For backward compatibility
     return as_python_object(json_dict)

@@ -90,6 +90,15 @@ def finalpart_from_url(url: str) -> str:
     except:
         return ""
 
+def parse_bool(value: str) -> bool:
+    value_lower = value.lower()
+    if value_lower in ("true", "yes", "1", "on"):
+        return True
+    elif value_lower in ("false", "no", "0", "off"):
+        return False
+    else:
+        raise ValueError(f"Invalid boolean value: {value}")
+
 def safe_prepare_json(json_input):  #If type is json string load as json
     import jsonfield
     if type(json_input)==str or type(json_input)==jsonfield.json.JSONString:
