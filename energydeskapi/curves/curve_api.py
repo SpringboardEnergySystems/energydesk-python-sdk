@@ -99,7 +99,7 @@ class CurveApi:
 
     @staticmethod
     def upload_forward_curve(api_connection: ApiConnection ,price_date: str, price_area: str,
-                                currency_code: str, forward_curve_model: str,
+                                currency_code: str, forward_curve_model: int,
                                 period_prices: list[dict],
                                 period_resolution: str=PeriodResolutionEnum.HOURLY.value,
                                 market_name: str=MarketEnum.NORDIC_POWER.name,
