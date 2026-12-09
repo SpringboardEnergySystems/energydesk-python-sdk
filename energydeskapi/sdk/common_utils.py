@@ -62,7 +62,7 @@ def init_api_from_environment():
     return api_conn
 
 #For input from apps using eithe enum, int or str representing the same enumeration
-def parse_enum_type(etype):
+def parse_enum_type(etype: Any) -> Any:
     if isinstance(etype, int) :
         return etype
     elif isinstance(etype, str) :

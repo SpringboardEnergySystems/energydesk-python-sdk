@@ -249,15 +249,15 @@ class CurveApi:
         qry_params = not_nones_in_dict_values({
             "days": days,
             "start_date": start_date.isoformat(),
-            "use_closing_prices": use_closing_prices,
-            "store_curve": store_curve,
+            "use_closing_prices": str(use_closing_prices).lower(),
+            "store_curve": str(store_curve).lower(),
             "min_ask_bid_spread": min_ask_bid_spread,
-            "overlapping_from_blocksize": overlapping_from_blocksize,
-            "blocksizes_excluded": blocksizes_excluded,
+            "overlapping_from_blocksize": overlapping_from_blocksize.name,
+            "blocksizes_excluded": [b.value for b in blocksizes_excluded] if blocksizes_excluded else None,
             "tickers_excluded": tickers_excluded,
             "specific_curves": specific_curves,
         })
-        url = f'/api/curvemanager/build-smooth-curve/&{urlencode(qry_params)}'
+        url = f'/api/curvemanager/build-smooth-curve/&{urlencode(qry_params, doseq=True)}'
         logger.info(f"Build smooth curve with url {url}")
         success, json_res, status_code, error_msg = api_connection.exec_post_url(url, {})
         return success, json_res, status_code, error_msg
@@ -268,7 +268,7 @@ class CurveApi:
         qry_params = not_nones_in_dict_values({
             "days": days,
             "start_date": start_date.isoformat(),
-            "store_curve": store_curve,
+            "store_curve": str(store_curve).lower(),
         })
         url = f'/api/curvemanager/build-smooth-curve/&{urlencode(qry_params)}'
         logger.info(f"Build smooth curve with url {url}")
