@@ -143,7 +143,7 @@ class _api_connection:
             logger.debug(f"Calling POST URL binary {server_url} with payload {payload} and headers {self.headers_to_string(headers)}")
         return  requests.post(server_url, json=payload,   headers=headers)
 
-    def exec_post_url(self, trailing_url: str, payload: dict, extra_headers: dict={}) -> tuple[bool, Optional[list|str], int, Optional[str]]:
+    def exec_post_url(self, trailing_url: str, payload: dict, extra_headers: dict={}, do_not_add_trailing_slash: bool=False) -> tuple[bool, Optional[list|str], int, Optional[str]]:
         """Posts content from URL
 
         :param trailing_url: description...
@@ -156,7 +156,8 @@ class _api_connection:
         headers=self.get_authorization_header()
         for key in extra_headers:
             headers[key]=extra_headers[key]
-        server_url= self._add_trailing_slash_if_missing(self.get_base_url() + trailing_url)
+        original_server_url = self.get_base_url() + trailing_url
+        server_url= self._add_trailing_slash_if_missing(original_server_url) if not do_not_add_trailing_slash else original_server_url
         if logger.isEnabledFor(logging.DEBUG):
             logger.debug(f"Calling POST URL {server_url} with payload {payload} and headers {self.headers_to_string(headers)}")
         result = requests.post(server_url, json=payload,   headers=headers)
@@ -316,8 +317,8 @@ class ApiConnection(object):
 
     def exec_get_url(self, trailing_url: str, parameters: dict={}, extra_headers: dict={}) -> dict | list | str | None:
         return self.api_connection.exec_get_url(trailing_url, parameters, extra_headers)
-    def exec_post_url(self, trailing_url: str, payload: dict, extra_headers: dict={}) -> tuple[bool, Optional[list|str], int, Optional[str]]:
-        return self.api_connection.exec_post_url(trailing_url, payload, extra_headers)
+    def exec_post_url(self, trailing_url: str, payload: dict, extra_headers: dict={}, do_not_add_trailing_slash: bool=False) -> tuple[bool, Optional[list|str], int, Optional[str]]:
+        return self.api_connection.exec_post_url(trailing_url, payload, extra_headers, do_not_add_trailing_slash)
     def exec_post_url_binary(self, trailing_url: str, payload: dict, extra_headers={}) -> Response:
         return self.api_connection.exec_post_url_binary(trailing_url, payload, extra_headers)
     def exec_patch_url(self, trailing_url: str, payload: dict, extra_headers={}) -> tuple[bool, Optional[list|str], int, Optional[str]]:
@@ -354,8 +355,8 @@ class ApiTempConnection:
         return _api_connection.validate_jwt_token(base_url, token, backend)
     def exec_get_url(self, trailing_url: str, parameters: dict={}, extra_headers: dict={}) -> dict | str | None:
         return self.api_connection.exec_get_url(trailing_url, parameters, extra_headers)
-    def exec_post_url(self, trailing_url: str, payload: dict, extra_headers: dict={}) -> tuple[bool, Optional[list|str], int, Optional[str]]:
-        return self.api_connection.exec_post_url(trailing_url, payload, extra_headers)
+    def exec_post_url(self, trailing_url: str, payload: dict, extra_headers: dict={}, do_not_add_trailing_slash: bool=False) -> tuple[bool, Optional[list|str], int, Optional[str]]:
+        return self.api_connection.exec_post_url(trailing_url, payload, extra_headers, do_not_add_trailing_slash)
     def exec_post_url_binary(self, trailing_url: str, payload: dict, extra_headers={}) -> Response:
         return self.api_connection.exec_post_url_binary(trailing_url, payload, extra_headers)
 
