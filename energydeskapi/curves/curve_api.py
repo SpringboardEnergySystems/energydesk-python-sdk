@@ -1,11 +1,17 @@
 import logging
+from typing import Optional
+from urllib.parse import urlencode
+
 import pandas as pd
 import json
 import ast
 
-from energydeskapi.sdk.api_connection import ApiConnection
+import pendulum
 
-from energydeskapi.types.market_enum_types import MarketEnum
+from energydeskapi.sdk.api_connection import ApiConnection, IApiConnection
+from energydeskapi.sdk.common_utils import not_nones_in_dict_values
+
+from energydeskapi.types.market_enum_types import MarketEnum, BlockSizeEnum
 from energydeskapi.types.common_enum_types import PeriodResolutionEnum
 from energydeskapi.sdk.pandas_utils import convert_dataframe_to_localtime
 logger = logging.getLogger(__name__)
@@ -154,6 +160,7 @@ class CurveApi:
             json_res=json.loads(json_res)
         df = pd.DataFrame(data=json_res)
         return df
+
     @staticmethod
     def retrieve_latest_forward_curve(api_connection , price_area,
                                 currency_code, forward_curve_model,
@@ -214,12 +221,10 @@ class CurveApi:
             return success, None, status_code, error_msg
 
     @staticmethod
-    def get_spotforward_curve_df(api_connection , price_area,
-                                currency_code, forward_curve_model="PRICEIT",
-                                period_resolution=PeriodResolutionEnum.DAILY.value,
-                                market_name=MarketEnum.NORDIC_POWER.name):
-
-
+    def get_spotforward_curve_df(api_connection: IApiConnection , price_area: str,
+                                currency_code: str, forward_curve_model: str ="PRICEIT",
+                                period_resolution: str=PeriodResolutionEnum.DAILY.value,
+                                market_name: str=MarketEnum.NORDIC_POWER.name):
         success, json_res, status_code, error_msg = CurveApi.retrieve_latest_forward_curve(api_connection, price_area,
                                 currency_code, forward_curve_model,period_resolution,market_name)
         if success:
@@ -236,3 +241,36 @@ class CurveApi:
         else:
             return success, None, status_code, error_msg
 
+    @staticmethod
+    def build_smooth_curve(api_connection: IApiConnection,
+                           days: int, start_date: pendulum.Date, use_closing_prices: bool, store_curve: bool,
+                           min_ask_bid_spread: Optional[float], overlapping_from_blocksize: Optional[BlockSizeEnum], blocksizes_excluded: Optional[list[BlockSizeEnum]],
+                           tickers_excluded: Optional[list[str]], specific_curves: Optional[list[str]]):
+        qry_params = not_nones_in_dict_values({
+            "days": days,
+            "start_date": start_date.isoformat(),
+            "use_closing_prices": use_closing_prices,
+            "store_curve": store_curve,
+            "min_ask_bid_spread": min_ask_bid_spread,
+            "overlapping_from_blocksize": overlapping_from_blocksize,
+            "blocksizes_excluded": blocksizes_excluded,
+            "tickers_excluded": tickers_excluded,
+            "specific_curves": specific_curves,
+        })
+        url = f'/api/curvemanager/build-smooth-curve/&{urlencode(qry_params)}'
+        logger.info(f"Build smooth curve with url {url}")
+        success, json_res, status_code, error_msg = api_connection.exec_post_url(url, {})
+        return success, json_res, status_code, error_msg
+
+    @staticmethod
+    def build_smooth_curve_db_params(api_connection: IApiConnection,
+                           days: int, start_date: pendulum.Date, store_curve: bool):
+        qry_params = not_nones_in_dict_values({
+            "days": days,
+            "start_date": start_date.isoformat(),
+            "store_curve": store_curve,
+        })
+        url = f'/api/curvemanager/build-smooth-curve/&{urlencode(qry_params)}'
+        logger.info(f"Build smooth curve with url {url}")
+        success, json_res, status_code, error_msg = api_connection.exec_post_url(url, {})
+        return success, json_res, status_code, error_msg
