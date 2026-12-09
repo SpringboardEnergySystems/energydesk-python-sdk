@@ -270,7 +270,7 @@ class CurveApi:
             "start_date": start_date.isoformat(),
             "store_curve": str(store_curve).lower(),
         })
-        url = f'/api/curvemanager/build-smooth-curve/?{urlencode(qry_params, doseq=True)}'
-        logger.info(f"Build smooth curve with url {url}")
+        url = f'/api/curvemanager/build-smooth-curve-db-params/?{urlencode(qry_params, doseq=True)}'
+        logger.info(f"Build smooth curve db params with url {url}")
         success, json_res, status_code, error_msg = api_connection.exec_post_url(url, {}, do_not_add_trailing_slash=True)
         return success, json_res, status_code, error_msg
