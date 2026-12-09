@@ -9,7 +9,7 @@ import ast
 import pendulum
 
 from energydeskapi.sdk.api_connection import ApiConnection, IApiConnection
-from energydeskapi.sdk.common_utils import not_nones_in_dict_values
+from energydeskapi.sdk.common_utils import not_nones_in_dict_values, optional_map
 
 from energydeskapi.types.market_enum_types import MarketEnum, BlockSizeEnum
 from energydeskapi.types.common_enum_types import PeriodResolutionEnum
@@ -252,12 +252,12 @@ class CurveApi:
             "use_closing_prices": str(use_closing_prices).lower(),
             "store_curve": str(store_curve).lower(),
             "min_ask_bid_spread": min_ask_bid_spread,
-            "overlapping_from_blocksize": overlapping_from_blocksize.name,
-            "blocksizes_excluded": [b.value for b in blocksizes_excluded] if blocksizes_excluded else None,
+            "overlapping_from_blocksize": optional_map(overlapping_from_blocksize, lambda b: b.name),
+            "blocksizes_excluded": [b.value for b in blocksizes_excluded] if blocksizes_excluded is not None else None,
             "tickers_excluded": tickers_excluded,
             "specific_curves": specific_curves,
         })
-        url = f'/api/curvemanager/build-smooth-curve/&{urlencode(qry_params, doseq=True)}'
+        url = f'/api/curvemanager/build-smooth-curve/?{urlencode(qry_params, doseq=True)}'
         logger.info(f"Build smooth curve with url {url}")
         success, json_res, status_code, error_msg = api_connection.exec_post_url(url, {})
         return success, json_res, status_code, error_msg
@@ -270,7 +270,7 @@ class CurveApi:
             "start_date": start_date.isoformat(),
             "store_curve": str(store_curve).lower(),
         })
-        url = f'/api/curvemanager/build-smooth-curve/&{urlencode(qry_params)}'
+        url = f'/api/curvemanager/build-smooth-curve/?{urlencode(qry_params, doseq=True)}'
         logger.info(f"Build smooth curve with url {url}")
         success, json_res, status_code, error_msg = api_connection.exec_post_url(url, {})
         return success, json_res, status_code, error_msg
