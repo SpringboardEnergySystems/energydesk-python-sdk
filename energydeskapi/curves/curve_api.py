@@ -253,7 +253,7 @@ class CurveApi:
             "store_curve": str(store_curve).lower(),
             "min_ask_bid_spread": min_ask_bid_spread,
             "overlapping_from_blocksize": optional_map(overlapping_from_blocksize, lambda b: b.name),
-            "blocksizes_excluded": [b.value for b in blocksizes_excluded] if blocksizes_excluded is not None else None,
+            "blocksizes_excluded": [b.name for b in blocksizes_excluded] if blocksizes_excluded is not None else None,
             "tickers_excluded": tickers_excluded,
             "specific_curves": specific_curves,
         })

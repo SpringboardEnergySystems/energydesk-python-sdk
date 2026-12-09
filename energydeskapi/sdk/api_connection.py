@@ -175,7 +175,7 @@ class _api_connection:
                 raise AuthorizationFailedException("Not authorized: {}".format(result.text))
             return False, None, result.status_code, result.text
 
-    def headers_to_string(self, headers: dict[str, Any]) -> str:
+    def headers_to_string(self, headers: Optional[dict[str, Any]]) -> str:
         return str(headers.keys()) if headers is not None else "None"
 
     def exec_delete_url(self, trailing_url: str,extra_headers: dict={}) -> tuple[bool, Optional[list|str], int, Optional[str]]:
