@@ -1,3 +1,4 @@
+from energydeskapi.sdk.common_utils import flatten_nested2_list
 from energydeskapi.types.market_enum_types import MarketPlaceEnum, MarketEnum
 
 
@@ -34,3 +35,6 @@ def get_countries_and_areas(market:MarketEnum) -> dict[str, list[str]]:
         return {'EUROPE':["EUC"]}
     else:
         raise ValueError(f"Unsupported market: {market}")
+
+def get_all_pure_areas() -> list[str]:
+    return flatten_nested2_list(list(get_countries_and_areas(MarketEnum.NORDIC_POWER).values()))
