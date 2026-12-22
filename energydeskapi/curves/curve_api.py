@@ -245,7 +245,8 @@ class CurveApi:
     def build_smooth_curve(api_connection: IApiConnection,
                            days: int, start_date: pendulum.Date, use_closing_prices: bool, store_curve: bool,
                            min_ask_bid_spread: Optional[float], overlapping_from_blocksize: Optional[BlockSizeEnum], blocksizes_excluded: Optional[list[BlockSizeEnum]],
-                           tickers_excluded: Optional[list[str]], specific_curves: Optional[list[str]]):
+                           tickers_excluded: Optional[list[str]], specific_curves: Optional[list[str]],
+                           additional_years_number: Optional[int] = None, increase_per_year: Optional[float] = None):
         qry_params = not_nones_in_dict_values({
             "days": days,
             "start_date": start_date.isoformat(),
@@ -256,6 +257,9 @@ class CurveApi:
             "blocksizes_excluded": [b.name for b in blocksizes_excluded] if blocksizes_excluded is not None else None,
             "tickers_excluded": tickers_excluded,
             "specific_curves": specific_curves,
+            "additional_years_number": additional_years_number,
+            # increase_per_year applies only to the additional years
+            "increase_per_year": increase_per_year if additional_years_number is not None else None,
         })
         url = f'/api/curvemanager/build-smooth-curve/?{urlencode(qry_params, doseq=True)}'
         logger.info(f"Build smooth curve with url {url}")
